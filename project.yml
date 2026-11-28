@@ -29,6 +29,10 @@ targets:
         UISupportedInterfaceOrientations~ipad:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        NSCameraUsageDescription: PhoneLink uses the camera to scan the pairing QR code shown on your PC.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.phonelink.app
+            CFBundleURLSchemes: [phonelink]
         NSLocalNetworkUsageDescription: PhoneLink connects to PhoneLink running on your PC over your local network.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
