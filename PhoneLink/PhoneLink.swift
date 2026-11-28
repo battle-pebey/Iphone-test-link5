@@ -129,6 +129,16 @@ final class Model: ObservableObject {
         }
     }
 
+    /// Coming back to the app: if the PC moved (restart gives a new internet address), find it again.
+    func recheck() {
+        guard case .web(let url) = phase else { return }
+        Task {
+            if await Finder.reachable(url) { return }
+            if await Finder.reachable(url) { return }   // one slow reply is not enough to reload
+            if phase == .web(url) { connect() }
+        }
+    }
+
     /// phonelink://pair?room=...&code=...   (from the PC's QR code)
     func handleLink(_ url: URL) {
         guard url.scheme == "phonelink",
@@ -166,6 +176,7 @@ struct PhoneLinkApp: App {
 
 struct RootView: View {
     @EnvironmentObject var m: Model
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -188,6 +199,7 @@ struct RootView: View {
             m.start()
         }
         .onOpenURL { m.handleLink($0) }
+        .onChange(of: scenePhase) { p in if p == .active { m.recheck() } }
     }
 }
 
@@ -377,6 +389,11 @@ struct PhoneLinkWeb: UIViewRepresentable {
             }
         }
         func stopMotion() { motion.stopDeviceMotionUpdates() }
+
+        // iOS can shut the page down to save memory; reload instead of leaving a blank screen.
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            webView.load(URLRequest(url: parent.url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15))
+        }
 
         func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,
                      completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
