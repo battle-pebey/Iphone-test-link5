@@ -5,13 +5,6 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Arrange files
-        run: |
-          mkdir -p PhoneLink/Assets.xcassets/AppIcon.appiconset Config
-          mv PhoneLink.swift PhoneLink/
-          cp icon-1024.png PhoneLink/Assets.xcassets/AppIcon.appiconset/
-          echo '{"info":{"author":"xcode","version":1}}' > PhoneLink/Assets.xcassets/Contents.json
-          echo '{"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > PhoneLink/Assets.xcassets/AppIcon.appiconset/Contents.json
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project
@@ -20,10 +13,10 @@ jobs:
         run: |
           xcodebuild -project PhoneLink.xcodeproj -scheme PhoneLink -configuration Release \
             -sdk iphoneos -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -40
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
       - name: Package .ipa
         run: |
-          mkdir Payload
+          mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/PhoneLink.app Payload/
           zip -qr PhoneLink.ipa Payload
       - uses: actions/upload-artifact@v4
